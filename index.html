@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    
+    <!-- SEO Meta Tags -->
+    <title>ROSUU SHOP | Best Affiliate Deals on Electronics, Fashion & More</title>
+    <meta name="description" content="Browse the best affiliate deals from Daraz, Amazon, AliExpress, and more at ROSUU SHOP.">
+    <meta name="keywords" content="Affiliate Marketing, Daraz Deals, Amazon Affiliate, ROSUU SHOP">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://rosuu-shop.firebaseapp.com/">
+
+    <!-- External Assets -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-auth-compat.js"></script>
+
+    <style>
+        :root { --primary: #f43f5e; --secondary: #10b981; }
+        body { font-family: 'Inter', sans-serif; transition: background-color 0.3s ease; -webkit-tap-highlight-color: transparent; }
+        
+        .scrolling-text-container { overflow: hidden; white-space: nowrap; background: linear-gradient(90deg, #f43f5e, #fb7185); }
+        .scrolling-text { display: inline-block; animation: scroll 25s linear infinite; }
+        @keyframes scroll { 0% { transform: translateX(100%); } 100% { transform: translateX(-100%); } }
+
+        .skeleton { background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%); background-size: 200% 100%; animation: skeleton-loading 1.5s infinite; }
+        @keyframes skeleton-loading { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+        .dark { background-color: #0f172a; color: #f8fafc; }
+        .dark .bg-white { background-color: #1e293b !important; color: #f8fafc; }
+        .dark .border { border-color: #334155; }
+        .glass { background: rgba(255, 255, 255, 0.8); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+        .dark .glass { background: rgba(15, 23, 42, 0.8); }
+
+        .hidden-section { display: none; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        
+        /* Mobile Improvements */
+        @media (max-width: 640px) {
+            .hero-text { font-size: 2.5rem !important; }
+            .card-title { font-size: 0.9rem !important; }
+            .card-price { font-size: 1.1rem !important; }
+        }
+    </style>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: { extend: { colors: { primary: '#f43f5e', secondary: '#10b981' } } }
+        }
+    </script>
+</head>
+<body class="bg-gray-50 text-slate-900">
+
+    <!-- 1. Top Animated Notification -->
+    <div id="announcement-bar" class="scrolling-text-container py-2 text-white text-[11px] md:text-sm font-medium relative flex items-center z-[60]">
+        <div class="scrolling-text">
+            Hajur Horu Le Hamro Link Bata Buy Garda Hamle Small Commission Paunxau. Tapai Horu Lai Extra Charge Lagdaina. • Best Deals in Nepal & Worldwide • 
+        </div>
+        <button onclick="this.parentElement.remove()" class="absolute right-2 bg-rose-700/50 rounded-full w-5 h-5 flex items-center justify-center"><i class="fas fa-times text-[10px]"></i></button>
+    </div>
+
+    <!-- 2. Header -->
+    <header class="sticky top-0 z-50 glass border-b border-gray-200">
+        <div class="container mx-auto px-4 h-16 md:h-20 flex items-center justify-between gap-2">
+            <a href="#" onclick="showSection('home')" class="text-xl md:text-2xl font-black tracking-tighter text-primary flex items-center gap-2 flex-shrink-0">
+                <i class="fas fa-shopping-bag"></i> <span class="hidden xs:block">ROSUU SHOP</span>
+            </a>
+
+            <!-- Search bar (Visible on both mobile & desktop now) -->
+            <div class="flex-1 max-w-lg relative">
+                <input type="text" id="global-search" placeholder="Search..." 
+                    class="w-full pl-9 pr-3 py-1.5 md:py-2 text-sm rounded-full border border-gray-300 focus:ring-2 focus:ring-primary/50 outline-none transition dark:bg-slate-800">
+                <i class="fas fa-search absolute left-3 top-2.5 md:top-3 text-gray-400 text-xs md:text-sm"></i>
+            </div>
+
+            <div class="flex items-center gap-2 md:gap-4 flex-shrink-0">
+                <button onclick="toggleDarkMode()" class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-slate-800"><i class="fas fa-moon dark:hidden"></i><i class="fas fa-sun hidden dark:inline"></i></button>
+                <button onclick="showSection('wishlist-section')" class="relative p-2 rounded-full hover:bg-gray-100 dark:hover:bg-slate-800">
+                    <i class="fas fa-heart text-rose-500"></i>
+                    <span id="wishlist-count" class="absolute -top-0 -right-0 bg-primary text-white text-[9px] w-4 h-4 flex items-center justify-center rounded-full">0</span>
+                </button>
+                <button id="admin-nav-btn" onclick="handleAdminNav()" class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-slate-800"><i class="fas fa-user-shield"></i></button>
+            </div>
+        </div>
+        
+        <!-- Category Nav -->
+        <div class="bg-white dark:bg-slate-900 border-t border-gray-100 dark:border-slate-800">
+            <div class="container mx-auto px-4 py-2.5 flex gap-5 overflow-x-auto no-scrollbar text-xs md:text-sm font-semibold uppercase tracking-wider">
+                <button onclick="filterByCategory('All')" class="hover:text-primary whitespace-nowrap">All</button>
+                <button onclick="filterByCategory('Electronics')" class="hover:text-primary whitespace-nowrap">Electronics</button>
+                <button onclick="filterByCategory('Mobile')" class="hover:text-primary whitespace-nowrap">Mobile</button>
+                <button onclick="filterByCategory('Fashion')" class="hover:text-primary whitespace-nowrap">Fashion</button>
+                <button onclick="filterByCategory('Gaming')" class="hover:text-primary whitespace-nowrap">Gaming</button>
+                <button onclick="filterByCategory('Home')" class="hover:text-primary whitespace-nowrap">Home</button>
+            </div>
+        </div>
+    </header>
+
+    <main id="main-content">
+        <!-- 3. Hero Section -->
+        <section id="home-hero" class="relative overflow-hidden bg-slate-900 py-12 md:py-20 px-4">
+            <div class="container mx-auto flex flex-col md:flex-row items-center relative z-10">
+                <div class="md:w-1/2 text-white mb-10 md:mb-0 text-center md:text-left">
+                    <h1 class="hero-text text-4xl md:text-7xl font-extrabold mb-4 leading-tight">Best <span class="text-primary">Affiliate</span> Deals</h1>
+                    <p class="text-gray-400 text-sm md:text-lg mb-8 max-w-md mx-auto md:mx-0">Handpicked deals from Daraz, Amazon & AliExpress.</p>
+                    <button onclick="document.getElementById('featured-section').scrollIntoView({behavior:'smooth'})" class="bg-primary hover:bg-rose-600 text-white px-8 py-3 md:py-4 rounded-xl font-bold transition w-full md:w-auto">Explore Products</button>
+                </div>
+                <div class="md:w-1/2 flex justify-center hidden md:flex">
+                    <img src="https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?q=80&w=600&auto=format&fit=crop" class="w-80 h-80 object-cover rounded-3xl shadow-2xl rotate-3">
+                </div>
+            </div>
+        </section>
+
+        <!-- Product Listings -->
+        <section class="container mx-auto px-3 md:px-4 py-10 md:py-16">
+            <div id="featured-section" class="mb-12">
+                <h2 class="text-xl md:text-3xl font-bold border-l-4 border-primary pl-3 mb-6">Featured Products</h2>
+                <!-- Grid changed to 2 columns on mobile for better visibility -->
+                <div id="product-grid" class="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-8">
+                    <div class="skeleton h-60 md:h-80 rounded-2xl"></div><div class="skeleton h-60 md:h-80 rounded-2xl"></div>
+                </div>
+            </div>
+
+            <div id="trending-section" class="mb-12">
+                <h2 class="text-xl md:text-3xl font-bold border-l-4 border-secondary pl-3 mb-6">Trending Now</h2>
+                <div id="trending-grid" class="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-8"></div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Wishlist Section -->
+    <section id="wishlist-section" class="container mx-auto px-4 py-10 hidden-section min-h-screen">
+        <h2 class="text-2xl font-bold mb-8">Your Wishlist</h2>
+        <div id="wishlist-grid" class="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-8"></div>
+    </section>
+
+    <!-- Admin Login Section -->
+    <section id="admin-login" class="container mx-auto px-4 py-20 hidden-section">
+        <div class="max-w-md mx-auto bg-white dark:bg-slate-800 p-6 md:p-8 rounded-2xl shadow-xl border border-gray-100">
+            <h2 class="text-xl font-bold mb-6 text-center">Admin Portal</h2>
+            <div class="space-y-4">
+                <input type="email" id="admin-email" placeholder="Email" class="w-full p-3 border rounded-lg dark:bg-slate-700 outline-none">
+                <input type="password" id="admin-password" placeholder="Password" class="w-full p-3 border rounded-lg dark:bg-slate-700 outline-none">
+                <button onclick="loginAdmin()" id="login-btn" class="w-full bg-primary text-white py-3 rounded-lg font-bold">Sign In</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Admin Dashboard -->
+    <section id="admin-dashboard" class="container mx-auto px-4 py-10 hidden-section">
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
+            <div>
+                <h2 class="text-2xl md:text-3xl font-bold">Dashboard</h2>
+                <p id="admin-welcome" class="text-gray-500 text-sm"></p>
+            </div>
+            <div class="flex gap-2 w-full md:w-auto">
+                <button onclick="showProductModal()" class="flex-1 md:flex-none bg-secondary text-white px-5 py-2 rounded-lg font-bold text-sm"><i class="fas fa-plus mr-2"></i>Product</button>
+                <button onclick="logoutAdmin()" class="flex-1 md:flex-none bg-gray-200 dark:bg-slate-700 px-5 py-2 rounded-lg font-bold text-sm">Logout</button>
+            </div>
+        </div>
+        <div class="overflow-x-auto bg-white dark:bg-slate-800 rounded-xl shadow-lg border">
+            <table class="w-full text-left border-collapse min-w-[600px]">
+                <thead class="bg-gray-50 dark:bg-slate-700 text-xs uppercase">
+                    <tr><th class="p-4">Product</th><th class="p-4">Store</th><th class="p-4">Price</th><th class="p-4">Actions</th></tr>
+                </thead>
+                <tbody id="admin-product-list" class="text-sm"></tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-white py-10 mt-10">
+        <div class="container mx-auto px-4 text-center">
+            <h2 class="text-xl font-black text-primary mb-2">ROSUU SHOP</h2>
+            <p class="text-gray-400 text-[11px] max-w-xs mx-auto mb-6">Affiliate marketing platform. Earns commission at no extra cost to you.</p>
+            <div class="flex justify-center gap-4 text-gray-500 text-[10px] uppercase font-bold border-t border-slate-800 pt-6">
+                <a href="privacy.html">Privacy</a><a href="Terms.html">Terms</a><a href="contact.html">Contact</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Product Modal (Add/Edit) -->
+    <div id="product-modal" class="fixed inset-0 bg-black/70 hidden items-center justify-center z-[100] p-4">
+        <div class="bg-white dark:bg-slate-800 w-full max-w-2xl rounded-2xl p-6 md:p-8 max-h-[90vh] overflow-y-auto">
+            <h3 class="text-xl font-bold mb-6">Manage Product</h3>
+            <form id="product-form" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <input type="hidden" id="edit-id">
+                <div class="col-span-1 md:col-span-2">
+                    <label class="text-[10px] font-bold text-gray-400 uppercase">Product Name</label>
+                    <input type="text" id="p-name" required class="w-full p-2.5 border rounded dark:bg-slate-700 text-sm">
+                </div>
+                <div>
+                    <label class="text-[10px] font-bold text-gray-400 uppercase">Category</label>
+                    <select id="p-category" class="w-full p-2.5 border rounded dark:bg-slate-700 text-sm">
+                        <option>Electronics</option><option>Mobile</option><option>Laptop</option><option>Fashion</option><option>Gaming</option><option>Home</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="text-[10px] font-bold text-gray-400 uppercase">Store Name</label>
+                    <input type="text" id="p-store" required class="w-full p-2.5 border rounded dark:bg-slate-700 text-sm">
+                </div>
+                <div>
+                    <label class="text-[10px] font-bold text-gray-400 uppercase">Original Price</label>
+                    <input type="number" id="p-price-old" required class="w-full p-2.5 border rounded dark:bg-slate-700 text-sm">
+                </div>
+                <div>
+                    <label class="text-[10px] font-bold text-gray-400 uppercase">Discount Price</label>
+                    <input type="number" id="p-price-new" required class="w-full p-2.5 border rounded dark:bg-slate-700 text-sm">
+                </div>
+                <div class="col-span-1 md:col-span-2">
+                    <label class="text-[10px] font-bold text-gray-400 uppercase">Image URL</label>
+                    <input type="url" id="p-image" required class="w-full p-2.5 border rounded dark:bg-slate-700 text-sm">
+                </div>
+                <div class="col-span-1 md:col-span-2">
+                    <label class="text-[10px] font-bold text-gray-400 uppercase">Affiliate Link</label>
+                    <input type="url" id="p-link" required class="w-full p-2.5 border rounded dark:bg-slate-700 text-sm">
+                </div>
+                <div class="flex items-center gap-4 py-2">
+                    <label class="flex items-center gap-2 text-sm"><input type="checkbox" id="p-featured"> Featured</label>
+                    <label class="flex items-center gap-2 text-sm"><input type="checkbox" id="p-trending"> Trending</label>
+                </div>
+                <div class="col-span-1 md:col-span-2 flex justify-end gap-3 mt-4">
+                    <button type="button" onclick="closeModal()" class="px-6 py-2 bg-gray-200 dark:bg-slate-700 rounded-lg text-sm">Cancel</button>
+                    <button type="submit" class="px-6 py-2 bg-primary text-white rounded-lg text-sm font-bold">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Quick View Modal -->
+    <div id="quickview-modal" class="fixed inset-0 bg-black/80 hidden items-center justify-center z-[100] p-3 md:p-4 backdrop-blur-sm">
+        <div id="quickview-content" class="bg-white dark:bg-slate-800 w-full max-w-4xl rounded-3xl overflow-hidden relative">
+            <!-- Content Injected via JS -->
+        </div>
+    </div>
+
+    <script>
+                // Firebase Config (Keep as is)
+        const firebaseConfig = {
+            apiKey: "AIzaSyBnDXsVWeqkNpeg_a7GdZs2HxjkN_VKByU",
+            authDomain: "rosuu-shop.firebaseapp.com",
+            projectId: "rosuu-shop",
+            storageBucket: "rosuu-shop.firebasestorage.app",
+            messagingSenderId: "740386867150",
+            appId: "1:740386867150:web:d2dd472e0a756062288d9f"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+        const auth = firebase.auth();
+
+        let allProducts = [];
+        let wishlist = JSON.parse(localStorage.getItem('wishlist')) || [];
+        let currentUser = null;
+
+        auth.onAuthStateChanged(user => {
+            currentUser = user;
+            if (user) {
+                document.getElementById('admin-welcome').innerText = `Admin: ${user.email}`;
+                if(document.body.classList.contains('admin-mode')) showSection('admin-dashboard');
+            }
+        });
+
+        async function loginAdmin() {
+            const email = document.getElementById('admin-email').value;
+            const pass = document.getElementById('admin-password').value;
+            try {
+                await auth.signInWithEmailAndPassword(email, pass);
+                document.body.classList.add('admin-mode');
+                showSection('admin-dashboard');
+            } catch (e) { alert("Error: " + e.message); }
+        }
+
+        function logoutAdmin() { auth.signOut(); showSection('home'); }
+
+        function handleAdminNav() {
+            if (currentUser) showSection('admin-dashboard');
+            else showSection('admin-login');
+        }
+
+        function toggleDarkMode() { document.documentElement.classList.toggle('dark'); }
+
+        function showSection(id) {
+            const sections = ['home-hero', 'featured-section', 'trending-section', 'wishlist-section', 'admin-login', 'admin-dashboard'];
+            sections.forEach(s => document.getElementById(s)?.classList.add('hidden-section'));
+            
+            if (id === 'home') {
+                document.getElementById('home-hero').classList.remove('hidden-section');
+                document.getElementById('featured-section').classList.remove('hidden-section');
+                document.getElementById('trending-section').classList.remove('hidden-section');
+            } else {
+                document.getElementById(id).classList.remove('hidden-section');
+            }
+            if(id === 'wishlist-section') renderWishlist();
+            window.scrollTo(0, 0);
+        }
+
+        async function fetchProducts() {
+            db.collection('products').orderBy('createdAt', 'desc').onSnapshot(snapshot => {
+                allProducts = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+                renderProducts(allProducts);
+                renderTrending(allProducts);
+                updateWishlistCount();
+                if (currentUser) renderAdminProducts();
+            });
+        }
+
+        function renderProducts(products) {
+            const container = document.getElementById('product-grid');
+            container.innerHTML = products.length ? products.map(p => createCard(p)).join('') : '<p class="col-span-full text-center py-10 opacity-50">No products found.</p>';
+        }
+
+        function renderTrending(products) {
+            const trending = products.filter(p => p.trending);
+            document.getElementById('trending-grid').innerHTML = trending.map(p => createCard(p)).join('');
+        }
+
+        function createCard(p) {
+            const discount = Math.round(((p.originalPrice - p.discountPrice) / p.originalPrice) * 100);
+            const inWishlist = wishlist.includes(p.id);
+            return `
+                <div class="group bg-white dark:bg-slate-800 rounded-xl md:rounded-2xl overflow-hidden border border-gray-100 dark:border-slate-700 shadow-sm relative flex flex-col">
+                    <div class="relative aspect-square overflow-hidden bg-gray-50">
+                        <img src="${p.imageURL}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                        <div class="absolute top-2 right-2 flex flex-col gap-2">
+                            <button onclick="toggleWishlist('${p.id}')" class="bg-white/90 backdrop-blur shadow-sm ${inWishlist ? 'text-primary' : 'text-slate-400'} w-8 h-8 rounded-full flex items-center justify-center"><i class="fas fa-heart"></i></button>
+                        </div>
+                        <button onclick="quickView('${p.id}')" class="absolute bottom-2 left-2 right-2 bg-black/60 backdrop-blur text-white py-1.5 rounded-lg text-[10px] font-bold opacity-0 group-hover:opacity-100 transition md:block hidden">QUICK VIEW</button>
+                    </div>
+                    <div class="p-3 md:p-5 flex flex-col flex-1">
+                        <div class="flex justify-between items-center mb-1">
+                            <span class="text-[9px] font-bold text-primary uppercase">${p.category}</span>
+                            <span class="text-[9px] text-gray-400 font-medium">${p.storeName}</span>
+                        </div>
+                        <h3 class="card-title font-bold text-xs md:text-base mb-2 line-clamp-2 h-8 md:h-12 leading-tight">${p.name}</h3>
+                        <div class="mt-auto">
+                            <div class="flex items-center gap-1.5 mb-3">
+                                <span class="card-price text-sm md:text-xl font-black text-slate-900 dark:text-white">Rs.${p.discountPrice}</span>
+                                <span class="text-[10px] text-gray-400 line-through">Rs.${p.originalPrice}</span>
+                            </div>
+                            <a href="${p.affiliateLink}" target="_blank" class="block w-full bg-slate-900 dark:bg-primary text-white text-center py-2 md:py-3 rounded-lg md:rounded-xl text-[11px] md:text-sm font-bold hover:opacity-90 transition">BUY NOW</a>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function toggleWishlist(id) {
+            const idx = wishlist.indexOf(id);
+            if (idx === -1) wishlist.push(id); else wishlist.splice(idx, 1);
+            localStorage.setItem('wishlist', JSON.stringify(wishlist));
+            updateWishlistCount(); fetchProducts(); 
+        }
+
+        function updateWishlistCount() { document.getElementById('wishlist-count').innerText = wishlist.length; }
+
+        function renderWishlist() {
+            const items = allProducts.filter(p => wishlist.includes(p.id));
+            document.getElementById('wishlist-grid').innerHTML = items.length ? items.map(p => createCard(p)).join('') : '<p class="col-span-full text-center py-20 opacity-50">Empty Wishlist.</p>';
+        }
+
+        function quickView(id) {
+            const p = allProducts.find(x => x.id === id);
+            const content = document.getElementById('quickview-content');
+            content.innerHTML = `
+                <button onclick="document.getElementById('quickview-modal').classList.add('hidden')" class="absolute top-4 right-4 z-10 w-8 h-8 bg-white rounded-full shadow-lg"><i class="fas fa-times"></i></button>
+                <div class="flex flex-col md:flex-row">
+                    <div class="md:w-1/2 aspect-square md:aspect-auto"><img src="${p.imageURL}" class="w-full h-full object-cover"></div>
+                    <div class="md:w-1/2 p-6 md:p-10">
+                        <span class="text-primary font-bold text-[10px] tracking-widest uppercase">${p.category}</span>
+                        <h2 class="text-xl md:text-3xl font-black mt-2 mb-4 leading-tight">${p.name}</h2>
+                        <div class="flex items-center gap-4 mb-6">
+                            <span class="text-2xl md:text-4xl font-bold">Rs.${p.discountPrice}</span>
+                            <span class="text-sm md:text-xl text-gray-400 line-through">Rs.${p.originalPrice}</span>
+                        </div>
+                        <p class="text-gray-500 text-sm mb-8">Available at <b>${p.storeName}</b>. Prices are subject to change according to the store's policy.</p>
+                        <a href="${p.affiliateLink}" target="_blank" class="inline-block w-full md:w-auto bg-primary text-white px-10 py-4 rounded-xl font-bold text-center">Visit Store</a>
+                    </div>
+                </div>
+            `;
+            document.getElementById('quickview-modal').classList.remove('hidden');
+            document.getElementById('quickview-modal').classList.add('flex');
+        }
+
+        function renderAdminProducts() {
+            const list = document.getElementById('admin-product-list');
+            list.innerHTML = allProducts.map(p => `
+                <tr class="border-t dark:border-slate-700">
+                    <td class="p-4 flex items-center gap-3">
+                        <img src="${p.imageURL}" class="w-8 h-8 rounded object-cover">
+                        <span class="truncate w-32 md:w-auto">${p.name}</span>
+                    </td>
+                    <td class="p-4">${p.storeName}</td>
+                    <td class="p-4 text-xs">Rs.${p.discountPrice}</td>
+                    <td class="p-4">
+                        <button onclick="showProductModal('${p.id}')" class="text-blue-500 mr-4"><i class="fas fa-edit"></i></button>
+                        <button onclick="deleteProduct('${p.id}')" class="text-red-500"><i class="fas fa-trash"></i></button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function showProductModal(id = null) {
+            const modal = document.getElementById('product-modal');
+            modal.classList.remove('hidden'); modal.classList.add('flex');
+            document.getElementById('product-form').reset();
+            if (id) {
+                const p = allProducts.find(x => x.id === id);
+                document.getElementById('edit-id').value = p.id;
+                document.getElementById('p-name').value = p.name;
+                document.getElementById('p-category').value = p.category;
+                document.getElementById('p-store').value = p.storeName;
+                document.getElementById('p-price-old').value = p.originalPrice;
+                document.getElementById('p-price-new').value = p.discountPrice;
+                document.getElementById('p-image').value = p.imageURL;
+                document.getElementById('p-link').value = p.affiliateLink;
+                document.getElementById('p-featured').checked = p.featured;
+                document.getElementById('p-trending').checked = p.trending;
+            }
+        }
+
+        function closeModal() { document.getElementById('product-modal').classList.add('hidden'); }
+
+        document.getElementById('product-form').onsubmit = async (e) => {
+            e.preventDefault();
+            const id = document.getElementById('edit-id').value;
+            const data = {
+                name: document.getElementById('p-name').value,
+                category: document.getElementById('p-category').value,
+                storeName: document.getElementById('p-store').value,
+                originalPrice: parseFloat(document.getElementById('p-price-old').value),
+                discountPrice: parseFloat(document.getElementById('p-price-new').value),
+                imageURL: document.getElementById('p-image').value,
+                affiliateLink: document.getElementById('p-link').value,
+                featured: document.getElementById('p-featured').checked,
+                trending: document.getElementById('p-trending').checked,
+                createdAt: id ? allProducts.find(x => x.id === id).createdAt : firebase.firestore.FieldValue.serverTimestamp()
+            };
+            if (id) await db.collection('products').doc(id).update(data);
+            else await db.collection('products').add(data);
+            closeModal();
+        };
+
+        async function deleteProduct(id) {
+            if (confirm('Delete product?')) await db.collection('products').doc(id).delete();
+        }
+
+        function filterByCategory(cat) {
+            if (cat === 'All') renderProducts(allProducts);
+            else renderProducts(allProducts.filter(p => p.category === cat));
+            showSection('home');
+        }
+
+        document.getElementById('global-search').oninput = (e) => {
+            const val = e.target.value.toLowerCase();
+            renderProducts(allProducts.filter(p => p.name.toLowerCase().includes(val)));
+        };
+
+        window.onload = fetchProducts;
+        window.onclick = (e) => {
+            if (e.target.id === 'quickview-modal') document.getElementById('quickview-modal').classList.add('hidden');
+            if (e.target.id === 'product-modal') closeModal();
+        };
+    </script>
+</body>
+</html>
